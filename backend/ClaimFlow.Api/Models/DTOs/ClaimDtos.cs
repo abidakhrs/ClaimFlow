@@ -91,6 +91,12 @@ public class DocumentDto
     public DateTime UploadedAt { get; set; }
 }
 
+public class UploadDocumentRequest
+{
+    [Required]
+    public IFormFile File { get; set; } = null!;
+}
+
 public class RequestInfoRequest
 {
     [Required, MinLength(5), MaxLength(2000)]

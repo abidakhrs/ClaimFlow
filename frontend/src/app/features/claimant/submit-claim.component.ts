@@ -58,7 +58,7 @@ import { ClaimType } from '../../core/models/models';
           <input id="incidentLocation" formControlName="incidentLocation" maxlength="300" />
         </div>
         <div class="form-field">
-          <label for="estimatedAmount">Estimated amount (ZAR)</label>
+          <label for="estimatedAmount">Estimated amount (MYR)</label>
           <input id="estimatedAmount" type="number" min="1" step="0.01" formControlName="estimatedAmount" />
           @if (form.controls.estimatedAmount.touched && form.controls.estimatedAmount.invalid) {
             <span class="error-text">Enter an amount greater than zero.</span>

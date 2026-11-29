@@ -2,13 +2,13 @@ import { DatePipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ClaimSummary } from '../../../core/models/models';
-import { ZarPipe } from '../../pipes/zar.pipe';
+import { MyrPipe } from '../../pipes/myr.pipe';
 import { StatusBadgeComponent } from '../status-badge/status-badge.component';
 
 @Component({
   selector: 'app-claim-table',
   standalone: true,
-  imports: [RouterLink, DatePipe, ZarPipe, StatusBadgeComponent],
+  imports: [RouterLink, DatePipe, MyrPipe, StatusBadgeComponent],
   template: `
     <table class="data-table">
       <thead>
@@ -30,7 +30,7 @@ import { StatusBadgeComponent } from '../status-badge/status-badge.component';
             <td>{{ claim.title }}</td>
             <td>{{ claim.type }}</td>
             <td><app-status-badge [status]="claim.status" /></td>
-            <td>{{ claim.estimatedAmount | zar }}</td>
+            <td>{{ claim.estimatedAmount | myr }}</td>
             <td>{{ claim.assignedOfficerName || '—' }}</td>
             <td>{{ claim.createdAt | date: 'yyyy-MM-dd' }}</td>
             <td class="actions">

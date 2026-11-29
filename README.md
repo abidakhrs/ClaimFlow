@@ -37,7 +37,7 @@ ClaimFlow/
 
 | Layer     | Technology |
 |-----------|------------|
-| Backend   | C# 12, ASP.NET Core 8 Web API, Entity Framework Core 8, ASP.NET Core Identity, JWT, Swagger/OpenAPI |
+| Backend   | C# 12, ASP.NET Core 8 Web API, Entity Framework Core 8, ASP.NET Core Identity, JWT, OpenAPI (Scalar UI) |
 | Database  | PostgreSQL 16/17, EF Core migrations, seed data |
 | Frontend  | Angular 18 (standalone components, signals), TypeScript, Reactive Forms, Angular Router, HttpClient/RxJS |
 | Messaging | Apache Kafka via Confluent.Kafka (optional; the app runs fully without it) |
@@ -118,7 +118,7 @@ dotnet run --project ClaimFlow.Api
 The API applies migrations and seeds data on startup (when `Database:MigrateOnStartup` is `true`).
 
 - API base URL: `http://localhost:5278`
-- Swagger UI (Development): `http://localhost:5278/swagger`
+- API docs (Scalar UI, Development): `http://localhost:5278/swagger` � OpenAPI JSON at `/swagger/v1/swagger.json`
 - Health check: `http://localhost:5278/health`
 
 ### Run migrations manually (optional)
@@ -147,7 +147,7 @@ npm start
 ```
 
 The Angular dev server runs at `http://localhost:4200` and proxies `/api` calls to the backend on
-`http://localhost:5278` (see `frontend/proxy.conf.json`). Swagger auth and the SPA both use the same JWT.
+`http://localhost:5278` (see `frontend/proxy.conf.json`). API docs auth and the SPA both use the same JWT. All monetary amounts are in Malaysian Ringgit (MYR).
 
 ---
 
@@ -180,6 +180,20 @@ dotnet test
 cd frontend
 npx ng test --watch=false --browsers=ChromeHeadless
 ```
+
+The backend suite mixes two kinds of tests (no PostgreSQL or Kafka required):
+
+- **Unit/service tests** (`ClaimStatusRulesTests`, `ClaimServiceTests`, `PaginationTests`) — exercise
+  status-transition rules and the claim workflow against an in-memory SQLite database.
+- **HTTP integration tests** (`ClaimFlow.Tests/Integration`) — boot the real API pipeline via
+  `WebApplicationFactory<Program>` (routing, JWT auth, role authorization, exception middleware) against
+  an isolated SQLite file per test class. They cover registration/login, the full claim workflow,
+  assignment conflicts, the authorization matrix, documents (extension/signature/size) and report access.
+
+> The report aggregates (`/api/reports/*`) sum a `decimal` column, which SQLite cannot translate
+> server-side. Those endpoints are therefore correct on PostgreSQL but return `500` under the SQLite
+> test provider; the integration tests assert their authorization and the surrounding contract instead,
+> and are fully exercised when run against PostgreSQL (`Database:MigrateOnStartup=true`).
 
 ---
 

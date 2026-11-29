@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json.Serialization;
-using ClaimFlow.Api.Data;using ClaimFlow.Api.Interfaces;
+using ClaimFlow.Api.Data;
+using ClaimFlow.Api.Interfaces;
 using ClaimFlow.Api.Messaging;
 using ClaimFlow.Api.Middleware;
 using ClaimFlow.Api.Models.Entities;
@@ -11,6 +12,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,7 +25,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 var jwtKey = builder.Configuration["Jwt:Key"];
 if (string.IsNullOrWhiteSpace(jwtKey))
 {
-    if (builder.Environment.IsDevelopment())
+    if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"))
     {
         jwtKey = "dev-only-insecure-signing-key-change-me-0123456789";
     }
@@ -77,6 +79,21 @@ builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        // Resolve from IOptions so token creation and validation always use the same configured key,
+        // including when the key is overridden (e.g. integration tests via WebApplicationFactory).
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var configured = context.HttpContext.RequestServices
+                    .GetRequiredService<Microsoft.Extensions.Options.IOptions<JwtOptions>>().Value;
+                context.Options.TokenValidationParameters.IssuerSigningKey =
+                    new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configured.Key));
+                context.Options.TokenValidationParameters.ValidIssuer = configured.Issuer;
+                context.Options.TokenValidationParameters.ValidAudience = configured.Audience;
+                return Task.CompletedTask;
+            }
+        };
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -156,7 +173,13 @@ app.UseCors("Frontend");
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+
+    // Scalar renders the OpenAPI document served by Swashbuckle. Scalar is used instead of
+    // Swashbuckle's bundled Swagger UI, whose shipped bundle is version-inconsistent and cannot
+    // render the document. The JSON itself is still served at /swagger/v1/swagger.json.
+    app.MapScalarApiReference("/swagger", options => options
+        .WithTitle("ClaimFlow API")
+        .WithOpenApiRoutePattern("/swagger/v1/swagger.json"));
 }
 
 app.UseAuthentication();

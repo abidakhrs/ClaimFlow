@@ -1,7 +1,7 @@
+using ClaimFlow.Api.Models.DTOs;
 using ClaimFlow.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Net.Http.Headers;
 
 namespace ClaimFlow.Api.Controllers;
 
@@ -19,14 +19,15 @@ public class DocumentsController : ControllerBase
 
     [HttpPost]
     [RequestSizeLimit(15 * 1024 * 1024)]
-    public async Task<IActionResult> Upload(int claimId, [FromForm] IFormFile file, CancellationToken cancellationToken)
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> Upload(int claimId, [FromForm] UploadDocumentRequest request, CancellationToken cancellationToken)
     {
-        if (file is null)
+        if (request.File is null)
         {
             return BadRequest(new { error = "validation_failed", message = "A file is required." });
         }
 
-        var document = await _documents.UploadAsync(claimId, file, cancellationToken);
+        var document = await _documents.UploadAsync(claimId, request.File, cancellationToken);
         return Ok(document);
     }
 

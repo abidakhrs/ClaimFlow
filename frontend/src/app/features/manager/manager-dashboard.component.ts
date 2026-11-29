@@ -1,14 +1,14 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ReportingService } from '../../core/services/reporting.service';
 import { LiabilityExposure, OfficerWorkload, OutstandingSummary } from '../../core/models/models';
-import { ZarPipe } from '../../shared/pipes/zar.pipe';
+import { MyrPipe } from '../../shared/pipes/myr.pipe';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
 import { ClaimStatus } from '../../core/models/models';
 
 @Component({
   selector: 'app-manager-dashboard',
   standalone: true,
-  imports: [ZarPipe, StatusBadgeComponent],
+  imports: [MyrPipe, StatusBadgeComponent],
   template: `
     <div class="page-header">
       <div>
@@ -29,7 +29,7 @@ import { ClaimStatus } from '../../core/models/models';
         </div>
         <div class="stat">
           <div class="label">Estimated liability</div>
-          <div class="value">{{ exp.totalExposure | zar }}</div>
+          <div class="value">{{ exp.totalExposure | myr }}</div>
         </div>
         <div class="stat">
           <div class="label">Awaiting pickup</div>
@@ -54,7 +54,7 @@ import { ClaimStatus } from '../../core/models/models';
               <tr>
                 <td><app-status-badge [status]="asStatus(row.status)" /></td>
                 <td>{{ row.count }}</td>
-                <td>{{ row.estimatedAmount | zar }}</td>
+                <td>{{ row.estimatedAmount | myr }}</td>
               </tr>
             } @empty {
               <tr><td colspan="3" class="muted">No outstanding claims.</td></tr>
@@ -78,7 +78,7 @@ import { ClaimStatus } from '../../core/models/models';
                 <td>{{ o.totalAssigned }}</td>
                 <td>{{ o.underReview }}</td>
                 <td>{{ o.additionalInformationRequired }}</td>
-                <td>{{ o.assignedExposure | zar }}</td>
+                <td>{{ o.assignedExposure | myr }}</td>
               </tr>
             } @empty {
               <tr><td colspan="5" class="muted">No officers found.</td></tr>

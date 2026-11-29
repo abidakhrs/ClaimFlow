@@ -8,12 +8,12 @@ import { ClaimService } from '../../core/services/claim.service';
 import { UserService } from '../../core/services/user.service';
 import { ClaimDetail, OfficerOption, STATUS_LABELS } from '../../core/models/models';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
-import { ZarPipe } from '../../shared/pipes/zar.pipe';
+import { MyrPipe } from '../../shared/pipes/myr.pipe';
 
 @Component({
   selector: 'app-claim-detail',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, StatusBadgeComponent, ZarPipe, DatePipe, DecimalPipe, RouterLink],
+  imports: [ReactiveFormsModule, FormsModule, StatusBadgeComponent, MyrPipe, DatePipe, DecimalPipe, RouterLink],
   template: `
     <div class="page-header">
       <div>
@@ -45,7 +45,7 @@ import { ZarPipe } from '../../shared/pipes/zar.pipe';
               <dt>Assigned officer</dt><dd>{{ c.assignedOfficerName || 'Unassigned' }}</dd>
               <dt>Incident date</dt><dd>{{ c.incidentDate | date: 'yyyy-MM-dd' }}</dd>
               <dt>Location</dt><dd>{{ c.incidentLocation }}</dd>
-              <dt>Estimated amount</dt><dd><strong>{{ c.estimatedAmount | zar }}</strong></dd>
+              <dt>Estimated amount</dt><dd><strong>{{ c.estimatedAmount | myr }}</strong></dd>
               <dt>Submitted</dt><dd>{{ c.createdAt | date: 'medium' }}</dd>
               @if (c.decidedAt) { <dt>Decided</dt><dd>{{ c.decidedAt | date: 'medium' }}</dd> }
               @if (c.settledAt) { <dt>Settled</dt><dd>{{ c.settledAt | date: 'medium' }}</dd> }
