@@ -7,6 +7,10 @@ liability exposure.
 
 It is a **modular monolith**: one ASP.NET Core Web API, one Angular SPA, one PostgreSQL database.
 
+Supporting documents:
+- [AI working journal](docs/AI_WORKING_JOURNAL.md) — running log of the AI-assisted build.
+- [Architecture decisions](docs/DECISIONS.md) — brief ADRs and known gaps.
+
 ---
 
 ## Architecture
