@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using ClaimFlow.Api.Data;
 using ClaimFlow.Api.Interfaces;
 using ClaimFlow.Api.Messaging;
+using ClaimFlow.Api;
 using ClaimFlow.Api.Middleware;
 using ClaimFlow.Api.Models.Entities;
 using ClaimFlow.Api.Services;
@@ -150,7 +151,12 @@ builder.Services
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo { Title = "ClaimFlow API", Version = "v1" });
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "ClaimFlow API",
+        Version = "v1",
+        Description = "Insurance claims management API. All monetary amounts are in Malaysian Ringgit (MYR)."
+    });
     var scheme = new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -163,6 +169,10 @@ builder.Services.AddSwaggerGen(options =>
     };
     options.AddSecurityDefinition("Bearer", scheme);
     options.AddSecurityRequirement(new OpenApiSecurityRequirement { [scheme] = Array.Empty<string>() });
+
+    // Derive the server URL from the incoming request so "Try it out" (Scalar/Swagger) targets this
+    // API's actual origin and port, rather than defaulting to http://localhost:80.
+    options.DocumentFilter<RequestServerDocumentFilter>();
 });
 
 var app = builder.Build();
